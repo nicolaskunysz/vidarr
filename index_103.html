@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIDARR.IS</title>
+
+<!-- PapaParse Library for reading CSV files directly from GitHub -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<style>
+    /* --- BLOGSPOT STYLE RESET & BODY --- */
+    body {
+        background-color: #FCFAEF; /* Creamy paper background applied to the whole page */
+        color: #222222; 
+        font-family: Arial, Helvetica, sans-serif; 
+        margin: 0;
+        padding: 1rem 2rem; 
+        line-height: 1.6;
+    }
+
+    /* Centered Main Blog Container - Frameless */
+    .blog-container {
+        max-width: 1300px; 
+        margin: 0 auto;
+        padding: 0; 
+        background-color: transparent;
+        border: none;
+        box-shadow: none;
+    }
+
+    /* --- SITE HEADER & NAV --- */
+    .site-header {
+        text-align: center;
+        margin-bottom: 0.5rem; 
+    }
+
+    .site-title {
+        font-family: Georgia, "Times New Roman", Times, serif; 
+        font-size: 3rem; 
+        font-weight: normal;
+        letter-spacing: 0.05em;
+        margin: 0;
+        color: #111111; 
+        text-transform: uppercase;
+    }
+
+    .site-description {
+        font-family: Georgia, "Times New Roman", Times, serif;
+        font-style: italic;
+        color: #666666;
+        font-size: 1rem;
+        margin-top: 0.2rem;
+    }
+
+    .site-nav {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+        margin-bottom: 1.5rem; 
+        padding: 0.5rem 0; 
+        border-top: 1px solid #CCCCCC;
+        border-bottom: 1px solid #CCCCCC;
+    }
+
+    .site-nav a {
+        font-family: Georgia, "Times New Roman", Times, serif;
+        font-size: 1.1rem;
+        color: #555555;
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .site-nav a:hover, .site-nav a.active {
+        color: #000000;
+        font-weight: bold;
+    }
+
+    /* --- 2-COLUMN LAYOUT WRAPPER --- */
+    .layout-wrapper {
+        display: flex;
+        gap: 4rem; 
+        align-items: flex-start;
+    }
+
+    /* --- MAIN CONTENT & BLOG POSTS --- */
+    .main-content {
+        flex: 1; 
+        min-width: 0; 
+    }
+
+    .blog-post {
+        margin-bottom: 3.5rem;
+    }
+
+    .post-title {
+        font-family: Georgia, "Times New Roman", Times, serif;
+        font-size: 1.8rem;
+        font-weight: normal;
+        margin-top: 0;
+        margin-bottom: 1rem;
+        color: #111111;
+        border-bottom: 2px solid #EAE6D8;
+        padding-bottom: 0.5rem;
+    }
+
+    .post-date {
+        font-size: 0.8rem;
+        color: #888888;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* --- BLOG-STYLE VIDEO POST (MATCHES MOSAIC PAPER THEME) --- */
+    .video-post-box {
+        background-color: #F4F1E1;
+        border: 1px solid #BBBBBB;
+        padding: 1.2rem;
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.05);
+        max-width: 780px;
+    }
+
+    .video-frame-wrapper {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background-color: #050505;
+        border: 1px solid #888888;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    /* Keep 16:9 centered when in Fullscreen Mode */
+    .video-frame-wrapper:fullscreen,
+    .video-frame-wrapper:-webkit-full-screen {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #000000;
+    }
+
+    .video-frame-wrapper video {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+    }
+
+    .video-frame-wrapper:fullscreen video,
+    .video-frame-wrapper:-webkit-full-screen video {
+        object-fit: contain;
+    }
+
+    /* Top-right corner Fullscreen Button */
+    .video-fullscreen-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(244, 241, 225, 0.92);
+        color: #222222;
+        border: 1px solid #888888;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 20;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .video-fullscreen-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+    }
+
+    .video-fullscreen-btn:hover {
+        background-color: #FFFFFF;
+        color: #000000;
+        transform: scale(1.08);
+    }
+
+    .subtitle-overlay {
+        position: absolute;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 86%;
+        text-align: center;
+        color: #FCFAEF;
+        font-family: Georgia, "Times New Roman", Times, serif;
+        font-size: clamp(0.9rem, 1.3vw, 1.15rem);
+        background: rgba(10, 10, 10, 0.75);
+        padding: 5px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+        display: none;
+        z-index: 15;
+    }
+
+    .video-controls-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 0.85rem;
+        padding-top: 0.75rem;
+        border-top: 1px dotted #BBBBBB;
+        font-family: "Courier New", Courier, monospace;
+    }
+
+    /* Icon-Only Player Buttons */
+    .video-ctrl-btn {
+        background: #EAE6D8;
+        color: #333333;
+        border: 1px solid #BBBBBB;
+        width: 34px;
+        height: 30px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .video-ctrl-btn:hover {
+        background: #DCD8CE;
+        color: #000000;
+    }
+
+    .video-ctrl-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+    }
+
+    .video-seek-bar {
+        flex: 1;
+        accent-color: #333333;
+        cursor: pointer;
+        height: 4px;
+    }
+
+    .video-timecode {
+        font-size: 0.75rem;
+        font-weight: bold;
+        color: #555555;
+        min-width: 92px;
+        text-align: right;
+    }
+
+    /* --- MOSAIC GRID --- */
+    .list-container {
+        font-family: "Courier New", Courier, monospace; 
+        width: 100%;
+        margin-bottom: 1.5rem;
+        display: block;
+    }
+
+    .name-list {
+        list-style-type: none;
+        padding: 0; 
+        margin: 0; 
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 4rem 1.5rem; 
+    }
+
+    .name-list li {
+        background-color: transparent;
+        border: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer; 
+        user-select: none;
+        transition: transform 0.2s ease;
+    }
+
+    .name-list li:hover {
+        transform: scale(1.03); 
+    }
+
+    /* Photo Preview */
+    .mosaic-photo {
+        width: 160px; 
+        height: 220px; 
+        background-color: #E2DDD0;
+        border: 1px solid #BBBBBB;
+        display: flex;
+        align-items: flex-end; 
+        justify-content: center;
+        overflow: hidden;
+        margin-bottom: 0.8rem; 
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.05); 
+        position: relative;
+    }
+
+    .mosaic-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .silhouette-svg {
+        width: 130px;
+        height: 170px;
+        fill: #A39D90;
+    }
+
+    /* Data Below Photo */
+    .mosaic-data {
+        display: flex;
+        flex-direction: column;
+        align-items: center; 
+        text-align: center;  
+        width: 100%;
+    }
+
+    .col-id {
+        font-family: "Courier New", Courier, monospace;
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: #888888;
+        margin-bottom: 0.3rem;
+    }
+
+    .col-name { 
+        font-family: Georgia, serif;
+        font-size: 1.1rem;
+        font-weight: bold; 
+        color: #111111; 
+        margin-bottom: 0.3rem;
+        line-height: 1.2;
+    }
+    
+    .col-kt, .col-job { 
+        color: #555555; 
+        font-size: 0.8rem;
+        margin-bottom: 0.1rem;
+    }
+    
+    .col-offense { 
+        color: #111111; 
+        font-weight: bold;
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+        text-transform: uppercase;
+    }
+
+    .action-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        margin-top: 3rem;
+        flex-wrap: wrap;
+        justify-content: center; 
+    }
+
+    .action-btn {
+        background: #EAE6D8;
+        color: #333333;
+        border: 1px solid #BBBBBB;
+        padding: 0.4rem 0.8rem;
+        font-family: inherit; 
+        font-size: 0.8rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .action-btn:hover {
+        background: #DCD8CE;
+        color: #111111;
+    }
+
+    /* --- SIDEBAR WIDGETS --- */
+    .sidebar {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        position: sticky;
+        top: 2rem; 
+        height: fit-content;
+    }
+
+    .sidebar-left {
+        width: 250px;
+    }
+
+    .widget {
+        background: #F4F1E1;
+        border: 1px solid #DCD8CE;
+        padding: 1.5rem;
+    }
+
+    .widget h3 {
+        font-family: Georgia, "Times New Roman", Times, serif;
+        font-size: 1.1rem;
+        font-weight: normal;
+        font-style: italic;
+        border-bottom: 1px solid #CCCCCC;
+        padding-bottom: 0.5rem;
+        margin-top: 0;
+        margin-bottom: 1rem;
+        color: #111111;
+    }
+
+    .search-box-wrapper {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .search-box-wrapper input {
+        background-color: #FFFFFF;
+        color: #111111;
+        border: 1px solid #BBBBBB;
+        padding: 0.4rem 0.6rem;
+        font-family: Arial, sans-serif;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .search-box-wrapper input:focus {
+        outline: none;
+        border-color: #666666;
+    }
+    
+    .result-count {
+        color: #111111; 
+        font-weight: bold;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 0.8rem;
+        margin-top: 0.2rem;
+    }
+
+    .secret-btn {
+        color: #AAAAAA; 
+        opacity: 0; 
+        text-decoration: none;
+        font-size: 1.2rem;
+        font-weight: bold;
+        cursor: crosshair;
+        transition: opacity 0.2s;
+        margin-left: auto; 
+    }
+
+    .secret-btn:hover {
+        opacity: 1; 
+    }
+
+    .backlog-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 0.85rem;
+        color: #666666;
+    }
+
+    .backlog-list li {
+        margin-bottom: 1rem;
+        line-height: 1.4;
+    }
+
+    .backlog-list .date {
+        display: block;
+        font-size: 0.7rem;
+        color: #888888;
+        font-weight: bold;
+    }
+
+    .backlog-list .current {
+        color: #111111;
+        font-weight: bold;
+    }
+
+    /* --- MAGNIFY MODAL OVERLAYS (SUBJECT CARD & VIDEO MODAL) --- */
+    #magnify-overlay,
+    #video-magnify-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px); 
+        z-index: 50000;
+        display: none; 
+        justify-content: center;
+        align-items: center;
+    }
+
+    #magnify-card {
+        background-color: #E6E2D8;
+        border: 2px solid #111111;
+        box-shadow: 15px 15px 0px rgba(0, 0, 0, 0.4);
+        padding: 2rem;
+        width: 90%;
+        max-width: 450px;
+        font-family: "Courier New", Courier, monospace;
+        transform: scale(0.8);
+        opacity: 0;
+        animation: popIn 0.2s forwards cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    }
+
+    /* Magnified Video Card in the exact same dossier style as #magnify-card */
+    #video-magnify-card {
+        background-color: #E6E2D8;
+        border: 2px solid #111111;
+        box-shadow: 15px 15px 0px rgba(0, 0, 0, 0.4);
+        padding: 1.75rem;
+        width: 92%;
+        max-width: 960px;
+        font-family: "Courier New", Courier, monospace;
+        transform: scale(0.8);
+        opacity: 0;
+        animation: popIn 0.2s forwards cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    }
+
+    .video-mag-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1px dotted #BBBBBB;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .video-mag-title {
+        font-family: Georgia, "Times New Roman", Times, serif;
+        font-size: 1.35rem;
+        font-weight: bold;
+        color: #111111;
+    }
+
+    .video-mag-sub {
+        font-size: 0.75rem;
+        color: #666666;
+        text-transform: uppercase;
+    }
+
+    @keyframes popIn {
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .mag-wrapper {
+        display: flex;
+        flex-direction: column; 
+        gap: 20px;
+    }
+
+    .mag-photo-container {
+        width: 100%;
+        height: 250px;
+        background-color: #D3CDBE;
+        border: 1px dashed #777;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        overflow: hidden;
+        position: relative;
+    }
+
+    #mag-photo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .mag-details {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .mag-field {
+        display: flex;
+        flex-direction: column;
+        border-bottom: 1px dotted #BBBBBB;
+        padding-bottom: 5px;
+    }
+
+    .mag-label {
+        color: #666666;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+    }
+
+    .mag-value {
+        color: #111111;
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+    
+    .mag-close-hint {
+        text-align: center;
+        font-size: 0.7rem;
+        color: #888;
+        margin-top: 1rem;
+    }
+
+    /* --- SITE FOOTER --- */
+    .site-footer {
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid #CCCCCC;
+        font-size: 0.75rem;
+        color: #888888;
+        text-align: center;
+        font-family: "Courier New", Courier, monospace;
+    }
+
+    /* --- DIRECTOR'S CONTROL MENU --- */
+    #director-menu {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.85);
+        border: 1px solid #555555;
+        padding: 15px 20px;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 0.8rem;
+        color: #AAAAAA;
+        z-index: 60000;
+        display: block;
+        box-shadow: -4px -4px 0px rgba(0, 0, 0, 0.2);
+    }
+    #director-menu h4 {
+        color: #FFFFFF;
+        margin-top: 0;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #444;
+        padding-bottom: 5px;
+    }
+    #director-menu ul {
+        list-style: none;
+        padding: 0; margin: 0;
+    }
+    #director-menu li {
+        margin-bottom: 5px;
+    }
+    #director-menu .key {
+        color: #FFFFFF;
+        font-weight: bold;
+        display: inline-block;
+        width: 48px;
+    }
+    .status-highlight { color: #FFFFFF; font-weight: bold; }
+
+    @media (max-width: 950px) {
+        body { padding: 1rem; }
+        .layout-wrapper { flex-direction: column; gap: 2rem; }
+        .sidebar { position: static; height: auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .widget { margin-bottom: 0; }
+    }
+    @media (max-width: 650px) {
+        .site-title { font-size: 2rem; }
+        .sidebar { grid-template-columns: 1fr; }
+        .name-list { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+    <div class="blog-container">
+        <!-- Header Section -->
+        <header class="site-header">
+            <h1 class="site-title">VIDARR.IS</h1>
+            <div class="site-description">"Vengeance is Mine, and retribution... For the day of their calamity is near." Deuteronomy 32:35</div>
+        </header>
+
+        <!-- Navigation Menu -->
+        <nav class="site-nav">
+            <a href="#" class="active">PUBLICATION LOG</a>
+            <a href="#">ABOUT DIRECTIVE</a>
+            <a href="#">SECURE DROPBOX</a>
+            <a href="#">PGP KEY</a>
+        </nav>
+
+        <div class="layout-wrapper">
+            
+            <!-- LEFT SIDEBAR -->
+            <aside class="sidebar sidebar-left">
+                <!-- Search Widget -->
+                <div class="widget">
+                    <h3>Search Archive</h3>
+                    <div class="search-box-wrapper">
+                        <input type="text" id="searchInput" placeholder="Search names...">
+                        <a href="https://vidarr.is/underconstruction.html" class="secret-btn">+</a>
+                        <span id="resultCount" class="result-count"></span>
+                    </div>
+                </div>
+
+                <!-- Index Widget -->
+                <div class="widget">
+                    <h3>Index Backlog</h3>
+                    <ul class="backlog-list">
+                        <li>
+                            <span class="date">SYS_INIT_00</span>
+                            SERVER PROVISIONED<br>
+                            <span style="color:#888; font-size: 0.75rem;">ROOT ACCESS SECURED</span>
+                        </li>
+                        <li>
+                            <span class="date">PUBLICATION_01</span>
+                            THE LIST (503 RECORDS)<br>
+                            <span style="color:#555; font-size: 0.75rem;">ACTIVE</span>
+                        </li>
+                        <!-- ====================================================================== -->
+                        <!-- ⬇️⬇️⬇️ EDIT HERE: SIDEBAR BACKLOG ENTRY FOR THE NEW VIDEO POST ⬇️⬇️⬇️ -->
+                        <!-- ====================================================================== -->
+                        <li class="current">
+                            <span class="date">PUBLICATION_02</span>
+                            STATEMENT<br>
+                            <span style="color:#555; font-size: 0.75rem;">NEW TRANSMISSION</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+            
+            <!-- MAIN CONTENT COLUMN -->
+            <main class="main-content">
+
+                <!-- ========================================================================== -->
+                <!-- ⬇️⬇️⬇️ EDIT HERE: NEW BLOG POST (VIDEO POST HEADLINE & DATE) ⬇️⬇️⬇️       -->
+                <!-- ========================================================================== -->
+                <article class="blog-post" id="post-release-02">
+                    <h2 class="post-title">Release 02: Statement</h2>
+                    <div class="post-date">Posted by Admin | Publication: 02</div>
+
+                    <div class="video-post-box">
+                        <!-- Video Frame -->
+                        <div class="video-frame-wrapper" id="inline-video-frame" title="Click to Play / Pause">
+                            <video id="prop-video-inline" playsinline preload="metadata"></video>
+                            <div class="subtitle-overlay" id="subtitle-inline"></div>
+
+                            <!-- TOP-RIGHT ICON: TRUE FULLSCREEN MODE -->
+                            <button class="video-fullscreen-btn" id="btn-fullscreen-inline" title="Full Screen" aria-label="Full Screen">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M3 3h6v2H6.41l3.3 3.29-1.42 1.42L5 6.41V9H3V3zm18 0v6h-2V6.41l-3.29 3.3-1.42-1.42L17.59 5H15V3h6zM3 21v-6h2v2.59l3.29-3.3 1.42 1.42L6.41 19H9v2H3zm18 0h-6v-2h2.59l-3.3-3.29 1.42-1.42L19 17.59V15h2v6z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Icon-Only Controls Bar -->
+                        <div class="video-controls-bar">
+                            <button class="video-ctrl-btn" id="btn-play-inline" title="Play / Pause" aria-label="Play or Pause">
+                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                            <button class="video-ctrl-btn" id="btn-stop-inline" title="Stop" aria-label="Stop">
+                                <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+                            </button>
+                            <input type="range" class="video-seek-bar" id="seek-inline" min="0" max="100" step="0.1" value="0">
+                            <span class="video-timecode" id="timecode-inline">00:00 / 00:00</span>
+
+                            <!-- BOTTOM-RIGHT ICON: MAGNIFY MODAL POPUP -->
+                            <button class="video-ctrl-btn" id="btn-mag-inline" title="Magnify Window" aria-label="Magnify Window">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M4 9V4h5v2H6v3H4zm14-5h-3v2h3v3h2V4h-2zM6 15H4v5h5v-2H6v-3zm12 3h-3v2h5v-5h-2v3z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                <!-- ========================================================================== -->
+                <!-- ⬆️⬆️⬆️ END OF NEW VIDEO POST ⬆️⬆️⬆️                                        -->
+                <!-- ========================================================================== -->
+
+
+                <!-- ========================================================================== -->
+                <!-- FIRST POST (BELOW THE VIDEO): THE 503 MOSAIC LIST                          -->
+                <!-- ========================================================================== -->
+                <article class="blog-post" id="post-release-01">
+                    <h2 class="post-title">Release 01: The List (503 Records)</h2>
+                    <div class="post-date">Posted by Admin | System Init: 00</div>
+
+                    <div class="list-container" id="listScrollContainer">
+                        <ul class="name-list" id="target-list">
+                            <!-- Content dynamically loaded via CSV -->
+                        </ul>
+                    </div>
+
+                    <div class="action-bar">
+                        <button class="action-btn">PRINT LOG</button>
+                        <button class="action-btn">EXPORT .CSV</button>
+                    </div>
+                </article>
+
+            </main>
+            
+        </div>
+
+        <footer class="site-footer">
+            SYS_VER: 1.0.4.88 // LOC: UNKNOWN // CONNECTION SECURE // ENCRYPTION: AES-256 (GCM)
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIDEO MAGNIFY MODAL OVERLAY (OPENS WHEN BOTTOM-RIGHT MAGNIFY CLICKED) -->
+    <!-- ===================================================================== -->
+    <div id="video-magnify-overlay">
+        <div id="video-magnify-card">
+            <div class="video-mag-header">
+                <!-- ⬇️⬇️⬇️ EDIT HERE: TITLE SHOWN INSIDE THE MAGNIFIED VIDEO POPUP ⬇️⬇️⬇️ -->
+                <span class="video-mag-title">Release 02: Statement</span>
+                <span class="video-mag-sub">PUBLICATION_02 // VIDEO</span>
+            </div>
+
+            <div class="video-frame-wrapper" id="modal-video-frame" title="Click to Play / Pause">
+                <video id="prop-video-modal" playsinline preload="metadata" muted></video>
+                <div class="subtitle-overlay" id="subtitle-modal"></div>
+
+                <!-- TOP-RIGHT ICON INSIDE MODAL: TRUE FULLSCREEN MODE -->
+                <button class="video-fullscreen-btn" id="btn-fullscreen-modal" title="Full Screen" aria-label="Full Screen">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 3h6v2H6.41l3.3 3.29-1.42 1.42L5 6.41V9H3V3zm18 0v6h-2V6.41l-3.29 3.3-1.42-1.42L17.59 5H15V3h6zM3 21v-6h2v2.59l3.29-3.3 1.42 1.42L6.41 19H9v2H3zm18 0h-6v-2h2.59l-3.3-3.29 1.42-1.42L19 17.59V15h2v6z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Icon-Only Controls Bar in Magnified Modal -->
+            <div class="video-controls-bar">
+                <button class="video-ctrl-btn" id="btn-play-modal" title="Play / Pause" aria-label="Play or Pause">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button class="video-ctrl-btn" id="btn-stop-modal" title="Stop" aria-label="Stop">
+                    <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+                </button>
+                <input type="range" class="video-seek-bar" id="seek-modal" min="0" max="100" step="0.1" value="0">
+                <span class="video-timecode" id="timecode-modal">00:00 / 00:00</span>
+                <button class="video-ctrl-btn" id="btn-close-video-modal" title="Close Magnify" aria-label="Close Magnify">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18.3 5.71L12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.29 9.17 12 2.88 5.71 4.29 4.29l6.3 6.3 6.29-6.3z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mag-close-hint">[ PRESS ESC OR CLICK OUTSIDE TO CLOSE ]</div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUBJECT MAGNIFY MODAL OVERLAY                                         -->
+    <!-- ===================================================================== -->
+    <div id="magnify-overlay">
+        <div id="magnify-card">
+            <div class="mag-wrapper">
+                <div class="mag-photo-container">
+                    <svg class="silhouette-svg" style="width: 170px; height: 210px;" viewBox="0 0 100 120" preserveAspectRatio="xMidYMax meet">
+                        <path d="M50 12 C35 12 25 24 25 40 C25 55 35 65 50 65 C65 65 75 55 75 40 C75 24 65 12 50 12 Z M15 120 C15 90 30 78 50 78 C70 78 85 90 85 120 Z" />
+                    </svg>
+                    <img id="mag-photo-img" src="" alt="Subject Photo" onerror="this.style.display='none';">
+                </div>
+                
+                <div class="mag-details">
+                    <div class="mag-field">
+                        <span class="mag-label">Subject ID</span>
+                        <span class="mag-value" id="mag-id">---</span>
+                    </div>
+                    <div class="mag-field">
+                        <span class="mag-label">Name</span>
+                        <span class="mag-value" id="mag-name">---</span>
+                    </div>
+                    <div class="mag-field">
+                        <span class="mag-label">Kennitala</span>
+                        <span class="mag-value" id="mag-kt">---</span>
+                    </div>
+                    <div class="mag-field">
+                        <span class="mag-label">Designation</span>
+                        <span class="mag-value" id="mag-job">---</span>
+                    </div>
+                    <div class="mag-field" style="border:none;">
+                        <span class="mag-label">Conviction</span>
+                        <span class="mag-value" id="mag-offense">---</span>
+                    </div>
+                </div>
+
+                <div class="mag-close-hint">[ PRESS ESC OR CLICK OUTSIDE TO CLOSE ]</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Director Control Menu -->
+    <div id="director-menu">
+        <h4>DIRECTOR CONTROLS</h4>
+        <ul>
+            <li><span class="key">h</span> Toggle this menu</li>
+            <li><span class="key">v</span> Magnify / Close Video</li>
+            <li><span class="key">Space</span> Play / Pause Video</li>
+            <li><span class="key">p</span> Play / Pause Auto-Scroll <span id="status-play" class="status-highlight">[PAUSED]</span></li>
+            <li><span class="key">f</span> Increase Speed</li>
+            <li><span class="key">s</span> Decrease Speed</li>
+            <li><span class="key">t</span> Jump to Top</li>
+            <li><span class="key">b</span> Jump to Bottom</li>
+        </ul>
+        <div style="margin-top: 10px; border-top: 1px dashed #444; padding-top: 5px;">
+            Speed: <span id="status-speed" class="status-highlight">1.0</span> px/frame
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 🎬 ⬇️⬇️⬇️ EDIT HERE: CONFIGURATION (CSV & VIDEO FILE LINKS) ⬇️⬇️⬇️
+        // =========================================================================
+
+        // 1. UPDATED CSV URL (New order: 105<->502, 302<->501, 221<->500)
+        //    Upload "Vidarr_List_503_Edited.csv" to the main folder of your GitHub repo.
+        //    (If you overwrote the original file instead, change this back to "Vidarr_List_503%20-%20Vidarr%20List.csv".)
+        const CSV_URL = "https://raw.githubusercontent.com/nicolaskunysz/vidarr/main/Vidarr_List_503_Edited.csv";
+
+        // 2. ⬇️⬇️⬇️ UPDATE YOUR VIDEO LINK HERE ⬇️⬇️⬇️
+        //    Put the path to the video file you upload to your GitHub repository:
+        //    - If uploaded to the main repo folder:       "statement.mp4"
+        //    - If uploaded inside a "videos" folder:      "videos/statement.mp4"
+        //    - Or paste a full raw/hosted URL if needed.
+        const VIDEO_FILE_URL = "statement.mp4";
+
+        // 3. OPTIONAL SCRIPTED SUBTITLES (TIMED TEXT OVER VIDEO):
+        //    Uncomment lines below if you want captions rendered over the video:
+        const SUBTITLES = [
+            // { start: 2,  end: 7,  text: "First line of scripted speech goes here." },
+            // { start: 8,  end: 14, text: "Second line of scripted speech goes here." },
+            // { start: 15, end: 22, text: "Third line of scripted speech goes here." }
+        ];
+
+        // =========================================================================
+        // ⬆️⬆️⬆️ END OF CONFIGURATION — NO NEED TO EDIT BELOW ⬆️⬆️⬆️
+        // =========================================================================
+
+
+        // =========================================================================
+        // VIDEO PLAYER ENGINE (INLINE + MAGNIFIED MODAL + FULLSCREEN)
+        // =========================================================================
+        const ICON_PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        const ICON_PAUSE_SVG = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>';
+
+        const videoInline = document.getElementById('prop-video-inline');
+        const videoModal = document.getElementById('prop-video-modal');
+
+        const subInline = document.getElementById('subtitle-inline');
+        const subModal = document.getElementById('subtitle-modal');
+
+        const btnPlayInline = document.getElementById('btn-play-inline');
+        const btnStopInline = document.getElementById('btn-stop-inline');
+        const seekInline = document.getElementById('seek-inline');
+        const timeInline = document.getElementById('timecode-inline');
+        const btnMagInline = document.getElementById('btn-mag-inline');
+        const btnFullscreenInline = document.getElementById('btn-fullscreen-inline');
+
+        const btnPlayModal = document.getElementById('btn-play-modal');
+        const btnStopModal = document.getElementById('btn-stop-modal');
+        const seekModal = document.getElementById('seek-modal');
+        const timeModal = document.getElementById('timecode-modal');
+        const btnCloseVideoModal = document.getElementById('btn-close-video-modal');
+        const btnFullscreenModal = document.getElementById('btn-fullscreen-modal');
+
+        const inlineVideoFrame = document.getElementById('inline-video-frame');
+        const modalVideoFrame = document.getElementById('modal-video-frame');
+        const videoMagOverlay = document.getElementById('video-magnify-overlay');
+
+        // Load repository video file into both inline and modal players
+        videoInline.src = VIDEO_FILE_URL;
+        videoModal.src = VIDEO_FILE_URL;
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return "00:00";
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = Math.floor(sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function syncPlayerUI() {
+            const currentTime = videoInline.currentTime || 0;
+            const totalDur = videoInline.duration || 0;
+            const isPlaying = !videoInline.paused && !videoInline.ended;
+
+            const pct = totalDur > 0 ? (currentTime / totalDur) * 100 : 0;
+            const tc = `${formatTime(currentTime)} / ${formatTime(totalDur)}`;
+
+            seekInline.value = pct;
+            seekModal.value = pct;
+            timeInline.textContent = tc;
+            timeModal.textContent = tc;
+
+            const icon = isPlaying ? ICON_PAUSE_SVG : ICON_PLAY_SVG;
+            btnPlayInline.innerHTML = icon;
+            btnPlayModal.innerHTML = icon;
+
+            const activeSub = SUBTITLES.find(s => currentTime >= s.start && currentTime <= s.end);
+            if (activeSub) {
+                subInline.style.display = 'block';
+                subModal.style.display = 'block';
+                subInline.textContent = activeSub.text;
+                subModal.textContent = activeSub.text;
+            } else {
+                subInline.style.display = 'none';
+                subModal.style.display = 'none';
+            }
+        }
+
+        videoInline.addEventListener('loadedmetadata', syncPlayerUI);
+        videoInline.addEventListener('timeupdate', () => {
+            if (Math.abs(videoModal.currentTime - videoInline.currentTime) > 0.25) {
+                videoModal.currentTime = videoInline.currentTime;
+            }
+            syncPlayerUI();
+        });
+        videoInline.addEventListener('play', syncPlayerUI);
+        videoInline.addEventListener('pause', syncPlayerUI);
+        videoInline.addEventListener('ended', () => {
+            videoModal.pause();
+            syncPlayerUI();
+        });
+
+        function toggleVideoPlayPause() {
+            if (videoInline.paused || videoInline.ended) {
+                videoModal.currentTime = videoInline.currentTime;
+                videoInline.play().catch(err => console.warn("Playback blocked:", err));
+                videoModal.play().catch(() => {});
+            } else {
+                videoInline.pause();
+                videoModal.pause();
+            }
+            syncPlayerUI();
+        }
+
+        function stopVideo() {
+            videoInline.pause();
+            videoModal.pause();
+            videoInline.currentTime = 0;
+            videoModal.currentTime = 0;
+            syncPlayerUI();
+        }
+
+        function handleVideoSeek(val) {
+            if (!videoInline.duration) return;
+            const targetTime = (parseFloat(val) / 100) * videoInline.duration;
+            videoInline.currentTime = targetTime;
+            videoModal.currentTime = targetTime;
+            syncPlayerUI();
+        }
+
+        function openVideoMagnify() {
+            videoModal.currentTime = videoInline.currentTime;
+            if (!videoInline.paused) {
+                videoModal.play().catch(() => {});
+            }
+            videoMagOverlay.style.display = 'flex';
+            syncPlayerUI();
+        }
+
+        function closeVideoMagnify() {
+            videoMagOverlay.style.display = 'none';
+        }
+
+        function toggleFullscreenMode(targetWrapper, e) {
+            if (e) e.stopPropagation();
+            const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
+            if (!fsElement) {
+                if (targetWrapper.requestFullscreen) {
+                    targetWrapper.requestFullscreen();
+                } else if (targetWrapper.webkitRequestFullscreen) {
+                    targetWrapper.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        btnPlayInline.addEventListener('click', toggleVideoPlayPause);
+        btnPlayModal.addEventListener('click', toggleVideoPlayPause);
+        btnStopInline.addEventListener('click', stopVideo);
+        btnStopModal.addEventListener('click', stopVideo);
+
+        seekInline.addEventListener('input', (e) => handleVideoSeek(e.target.value));
+        seekModal.addEventListener('input', (e) => handleVideoSeek(e.target.value));
+
+        btnFullscreenInline.addEventListener('click', (e) => toggleFullscreenMode(inlineVideoFrame, e));
+        btnFullscreenModal.addEventListener('click', (e) => toggleFullscreenMode(modalVideoFrame, e));
+
+        btnMagInline.addEventListener('click', openVideoMagnify);
+        btnCloseVideoModal.addEventListener('click', closeVideoMagnify);
+
+        inlineVideoFrame.addEventListener('click', toggleVideoPlayPause);
+        modalVideoFrame.addEventListener('click', toggleVideoPlayPause);
+
+        videoMagOverlay.addEventListener('click', function(e) {
+            if (e.target === videoMagOverlay) closeVideoMagnify();
+        });
+
+        // =========================================================================
+        // MOSAIC LIST & CSV LOADER
+        // =========================================================================
+        const listContainer = document.getElementById('target-list');
+        const searchInput = document.getElementById('searchInput');
+        const resultCount = document.getElementById('resultCount');
+        
+        const magOverlay = document.getElementById('magnify-overlay');
+        const magId = document.getElementById('mag-id');
+        const magName = document.getElementById('mag-name');
+        const magKt = document.getElementById('mag-kt');
+        const magJob = document.getElementById('mag-job');
+        const magOffense = document.getElementById('mag-offense');
+        const magPhotoImg = document.getElementById('mag-photo-img');
+
+        const svgSilhouetteHTML = `
+            <svg class="silhouette-svg" viewBox="0 0 100 120" preserveAspectRatio="xMidYMax meet">
+                <path d="M50 12 C35 12 25 24 25 40 C25 55 35 65 50 65 C65 65 75 55 75 40 C75 24 65 12 50 12 Z M15 120 C15 90 30 78 50 78 C70 78 85 90 85 120 Z" />
+            </svg>
+        `;
+
+        // Fetch and parse updated CSV directly from GitHub
+        Papa.parse(CSV_URL, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                renderMosaicCards(results.data);
+            },
+            error: function(err) {
+                console.error("Error loading CSV file:", err);
+            }
+        });
+
+        function renderMosaicCards(data) {
+            listContainer.innerHTML = ""; 
+
+            data.forEach((row) => {
+                const rawId = row['#'] ? String(row['#']).trim() : '0';
+                const formattedId = rawId.padStart(3, '0');
+                
+                const name = row['Full Name'] ? String(row['Full Name']).trim().toUpperCase() : '---';
+                const kt = row['Kennitala (fake)'] ? String(row['Kennitala (fake)']).trim() : '---';
+                const job = row['Occupation'] ? String(row['Occupation']).trim().toUpperCase() : '---';
+                const offense = row['Accusation'] ? String(row['Accusation']).trim().toUpperCase() : '---';
+                
+                const photoPath = `images/${formattedId}.png`;
+
+                const li = document.createElement('li');
+                li.dataset.id = formattedId;
+                li.dataset.name = name;
+                li.dataset.kt = kt;
+                li.dataset.job = job;
+                li.dataset.offense = offense;
+                li.dataset.photo = photoPath; 
+
+                li.innerHTML = `
+                    <div class="mosaic-photo">
+                        ${svgSilhouetteHTML}
+                        <img src="${photoPath}" alt="${name}" onerror="this.style.display='none';">
+                    </div>
+                    <div class="mosaic-data">
+                        <span class="col-id">${formattedId}</span>
+                        <span class="col-name">${name}</span>
+                        <span class="col-kt">${kt}</span>
+                        <span class="col-job">${job}</span>
+                        <span class="col-offense">${offense}</span>
+                    </div>
+                `;
+                
+                listContainer.appendChild(li);
+            });
+        }
+
+        // --- MAGNIFY MODAL LOGIC --- //
+        function openMagnifyModal(li) {
+            magId.textContent = li.dataset.id;
+            magName.textContent = li.dataset.name;
+            magKt.textContent = li.dataset.kt;
+            magJob.textContent = li.dataset.job;
+            magOffense.textContent = li.dataset.offense;
+
+            const photoUrl = li.dataset.photo;
+            magPhotoImg.src = photoUrl;
+            magPhotoImg.style.display = 'block'; 
+
+            magOverlay.style.display = 'flex';
+        }
+
+        function closeMagnifyModal() {
+            magOverlay.style.display = 'none';
+        }
+
+        magOverlay.addEventListener('click', function(e) {
+            if (e.target === magOverlay) closeMagnifyModal();
+        });
+
+        listContainer.addEventListener('click', function(e) {
+            const li = e.target.closest('li');
+            if (!li) return;
+            openMagnifyModal(li);
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (document.activeElement === searchInput) return;
+            if (e.key.toLowerCase() === 'escape') {
+                if (videoMagOverlay.style.display === 'flex') closeVideoMagnify();
+                if (magOverlay.style.display === 'flex') closeMagnifyModal();
+            }
+        });
+
+        // Search Bar
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toUpperCase();
+            const items = listContainer.getElementsByTagName('li');
+            let matchCount = 0;
+            let firstMatch = null;
+            
+            for (let i = 0; i < items.length; i++) {
+                const nameText = items[i].dataset.name; 
+                items[i].style.display = 'flex'; 
+                
+                if (searchTerm.length === 0) {
+                    // Reset search
+                } else if (nameText.includes(searchTerm)) {
+                    matchCount++;
+                    if (!firstMatch) firstMatch = items[i];
+                } else {
+                    items[i].style.display = 'none';
+                }
+            }
+            
+            if (searchTerm.length === 0) {
+                resultCount.textContent = "";
+                for (let i = 0; i < items.length; i++) items[i].style.display = 'flex';
+            } else {
+                resultCount.textContent = `[ ${matchCount} ]`;
+                if (firstMatch) {
+                    const absoluteTop = firstMatch.getBoundingClientRect().top + window.scrollY;
+                    window.scrollTo({ top: absoluteTop - (window.innerHeight * 0.3), behavior: 'instant' });
+                }
+            }
+        });
+
+        // --- DIRECTOR CONTROLS --- //
+        let isAutoScrolling = false;
+        let autoScrollSpeed = 1.0; 
+        let currentScrollY = window.scrollY;
+        let animationFrameId;
+
+        const dirMenu = document.getElementById('director-menu');
+        const statPlay = document.getElementById('status-play');
+        const statSpeed = document.getElementById('status-speed');
+
+        function autoScrollLoop() {
+            if (isAutoScrolling) {
+                currentScrollY += autoScrollSpeed;
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                if (currentScrollY >= maxScroll) currentScrollY = maxScroll;
+
+                window.scrollTo(0, currentScrollY);
+                currentScrollY = window.scrollY; 
+                
+                animationFrameId = requestAnimationFrame(autoScrollLoop);
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (document.activeElement === searchInput) return;
+
+            const key = e.key.toLowerCase();
+
+            switch(key) {
+                case 'h':
+                    dirMenu.style.display = (dirMenu.style.display === 'none') ? 'block' : 'none';
+                    break;
+                case 'v':
+                    if (videoMagOverlay.style.display === 'flex') {
+                        closeVideoMagnify();
+                    } else {
+                        openVideoMagnify();
+                    }
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    toggleVideoPlayPause();
+                    break;
+                case 'p':
+                    isAutoScrolling = !isAutoScrolling;
+                    if (isAutoScrolling) {
+                        statPlay.textContent = "[PLAYING]";
+                        statPlay.style.color = "#00FF00"; 
+                        currentScrollY = window.scrollY; 
+                        autoScrollLoop();
+                    } else {
+                        statPlay.textContent = "[PAUSED]";
+                        statPlay.style.color = "#FFFFFF";
+                        cancelAnimationFrame(animationFrameId);
+                    }
+                    break;
+                case 'f':
+                    autoScrollSpeed += 0.5;
+                    statSpeed.textContent = autoScrollSpeed.toFixed(1);
+                    break;
+                case 's':
+                    autoScrollSpeed = Math.max(0.5, autoScrollSpeed - 0.5); 
+                    statSpeed.textContent = autoScrollSpeed.toFixed(1);
+                    break;
+                case 't':
+                    window.scrollTo({top: 0, behavior: 'smooth'});
+                    currentScrollY = 0;
+                    break;
+                case 'b':
+                    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                    window.scrollTo({top: maxScroll, behavior: 'smooth'});
+                    currentScrollY = maxScroll;
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
